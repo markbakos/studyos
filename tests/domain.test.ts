@@ -15,6 +15,7 @@ import {
   startSession,
   changeSession,
   reviewCard,
+  deleteFlashcards,
   answerQuestion,
 } from "../src/features/learning/service";
 import { capacityFor, generatePlan } from "../src/engine/planner";
@@ -353,6 +354,16 @@ test("valid content pack imports, duplicates block, exports and round-trips", as
   assert.equal(exported.flashcards[0].front, pack.flashcards[0].front);
   await importPack(exported, "roundtrip.json");
   assert.equal(await db.records("subjects").count(), 2);
+});
+test("deleting flashcards removes their reviews and leaves a valid snapshot", async () => {
+  await importPack(validatePack(packFixture()), "d.study.json");
+  const card = (await db.records("flashcards").toArray())[0];
+  await reviewCard(card.id, 3, card.updatedAt, 1);
+  assert.equal(await db.records("reviews").count(), 1);
+  await deleteFlashcards([card.id]);
+  assert.equal(await db.records("flashcards").count(), 0);
+  assert.equal(await db.records("reviews").count(), 0);
+  validateSnapshot(await snapshot());
 });
 test("pack rejects unknown versions, properties, references, cycles and unsafe URLs", () => {
   for (const mutate of [
