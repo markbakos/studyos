@@ -10,7 +10,14 @@ self.onmessage = async (
       typeof event.data.text !== "string"
     )
       throw new Error("Invalid file request.");
-    const input: unknown = JSON.parse(event.data.text);
+    let input: unknown;
+    try {
+      input = JSON.parse(event.data.text);
+    } catch (cause) {
+      throw new Error(
+        `Not valid JSON: ${cause instanceof Error ? cause.message : "parse failed"}`,
+      );
+    }
     const result =
       event.data.kind === "pack"
         ? validatePack(input)

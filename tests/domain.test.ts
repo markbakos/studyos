@@ -386,6 +386,15 @@ test("pack rejects unknown versions, properties, references, cycles and unsafe U
   }
   assert.throws(() => validatePack({ ...packFixture(), secret: "no" }));
 });
+test("invalid pack reports every problem as a line", () => {
+  const pack = packFixture();
+  pack.flashcards[0].topicIds = ["missing"];
+  pack.notes[0].topicIds = ["gone"];
+  assert.throws(
+    () => validatePack(pack),
+    (e: Error) => e.message.split("\n").length === 2,
+  );
+});
 test("AI prompt profiles include the exact import contract and task instructions", () => {
   for (const kind of promptKinds) {
     const prompt = createStudyPackPrompt({
