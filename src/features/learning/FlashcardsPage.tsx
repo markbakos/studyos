@@ -189,7 +189,9 @@ export default function FlashcardsPage() {
                 }
                 onChange={(e) =>
                   setSelected(
-                    new Set(e.target.checked ? data.cards.map((c) => c.id) : []),
+                    new Set(
+                      e.target.checked ? data.cards.map((c) => c.id) : [],
+                    ),
                   )
                 }
               />

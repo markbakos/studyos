@@ -1,0 +1,9 @@
+dist
+node_modules
+package-lock.json
+src/db/backup.schema.json
+study-generator/study-pack.schema.json
+skills
+.agents
+.codex
+.idea

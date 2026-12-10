@@ -179,30 +179,26 @@ export default function NotesMaterials({
                   "rw",
                   [db.table("materials"), db.table("materialBlobs")],
                   async () => {
-                    await db
-                      .records("materials")
-                      .add({
-                        ...materialId,
-                        subjectId,
-                        topicIds: [],
-                        title: file.name,
-                        kind: "custom",
-                        storageMode: "stored",
-                        url: "",
-                        citation: "",
-                        blobId: blobId.id,
-                        sizeBytes: file.size,
-                      });
-                    await db
-                      .records("materialBlobs")
-                      .add({
-                        ...blobId,
-                        materialId: materialId.id,
-                        mimeType: file.type || "application/octet-stream",
-                        sizeBytes: file.size,
-                        checksum,
-                        base64: btoa(binary),
-                      });
+                    await db.records("materials").add({
+                      ...materialId,
+                      subjectId,
+                      topicIds: [],
+                      title: file.name,
+                      kind: "custom",
+                      storageMode: "stored",
+                      url: "",
+                      citation: "",
+                      blobId: blobId.id,
+                      sizeBytes: file.size,
+                    });
+                    await db.records("materialBlobs").add({
+                      ...blobId,
+                      materialId: materialId.id,
+                      mimeType: file.type || "application/octet-stream",
+                      sizeBytes: file.size,
+                      checksum,
+                      base64: btoa(binary),
+                    });
                   },
                 );
               } catch (err) {

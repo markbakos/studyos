@@ -33,6 +33,7 @@ Task instructions override skill guidance. When skills overlap, apply the narrow
 
 ## Git
 
+- Work on a feature branch, never directly on `main`: merging to `main` deploys GitHub Pages. Changes land through pull requests.
 - After completing and validating any task that changes files, commit it automatically without asking.
 - Stage only files belonging to the completed task. Preserve unrelated user changes.
 - Use a concise imperative commit message that describes the result.

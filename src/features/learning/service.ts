@@ -10,28 +10,24 @@ import { mastery, readiness } from "../../engine/signals";
 
 async function recordSignals(now: string) {
   const data = await snapshot();
-  await db
-    .records("masterySnapshots")
-    .bulkAdd(
-      data.topics.map((topic) => ({
-        ...identity(now),
-        topicId: topic.id,
-        calculatedAt: now,
-        engineVersion: "1.0",
-        ...mastery(topic, data, now),
-      })),
-    );
-  await db
-    .records("readinessSnapshots")
-    .bulkAdd(
-      data.exams.map((exam) => ({
-        ...identity(now),
-        examId: exam.id,
-        calculatedAt: now,
-        engineVersion: "1.0",
-        ...readiness(exam.id, data, now),
-      })),
-    );
+  await db.records("masterySnapshots").bulkAdd(
+    data.topics.map((topic) => ({
+      ...identity(now),
+      topicId: topic.id,
+      calculatedAt: now,
+      engineVersion: "1.0",
+      ...mastery(topic, data, now),
+    })),
+  );
+  await db.records("readinessSnapshots").bulkAdd(
+    data.exams.map((exam) => ({
+      ...identity(now),
+      examId: exam.id,
+      calculatedAt: now,
+      engineVersion: "1.0",
+      ...readiness(exam.id, data, now),
+    })),
+  );
 }
 export async function reviewCard(
   id: string,
@@ -48,26 +44,22 @@ export async function reviewCard(
       );
     const now = new Date().toISOString(),
       result = scheduleReview(card, rating, now);
-    await db
-      .records("reviews")
-      .add({
-        ...identity(now),
-        flashcardId: id,
-        sessionId,
-        reviewedAt: now,
-        rating,
-        previousState: card.fsrsState,
-        nextState: result.state,
-        elapsedSeconds: Math.max(0, seconds),
-        schedulerVersion: result.version,
-      });
-    await db
-      .records("flashcards")
-      .update(id, {
-        fsrsState: result.state,
-        due: result.state.due,
-        updatedAt: now,
-      });
+    await db.records("reviews").add({
+      ...identity(now),
+      flashcardId: id,
+      sessionId,
+      reviewedAt: now,
+      rating,
+      previousState: card.fsrsState,
+      nextState: result.state,
+      elapsedSeconds: Math.max(0, seconds),
+      schedulerVersion: result.version,
+    });
+    await db.records("flashcards").update(id, {
+      fsrsState: result.state,
+      due: result.state.due,
+      updatedAt: now,
+    });
     await recordSignals(now);
   });
 }
@@ -85,20 +77,17 @@ export async function answerQuestion(
     const score = gradeAnswer(question, answer) ?? manualScore;
     if (![0, 0.5, 1].includes(score)) throw new Error("Choose an assessment.");
     const now = new Date().toISOString();
-    await db
-      .records("attempts")
-      .add({
-        ...identity(now),
-        questionId: id,
-        sessionId,
-        attemptedAt: now,
-        answer,
-        grade:
-          score === 1 ? "correct" : score === 0.5 ? "partial" : "incorrect",
-        score,
-        usedHint,
-        elapsedSeconds: Math.max(0, seconds),
-      });
+    await db.records("attempts").add({
+      ...identity(now),
+      questionId: id,
+      sessionId,
+      attemptedAt: now,
+      answer,
+      grade: score === 1 ? "correct" : score === 0.5 ? "partial" : "incorrect",
+      score,
+      usedHint,
+      elapsedSeconds: Math.max(0, seconds),
+    });
     await recordSignals(now);
   });
 }
@@ -141,21 +130,19 @@ export async function startSession(taskId?: string, subjectId?: string) {
         await db
           .records("tasks")
           .update(task.id, { state: "in progress", updatedAt: now });
-        await db
-          .records("sessionItems")
-          .add({
-            ...identity(now),
-            sessionId: session.id,
-            studyTaskId: task.id,
-            subjectId: task.subjectId,
-            topicId: task.topicId,
-            kind: task.type,
-            title: task.title,
-            plannedMinutes: task.estimatedMinutes,
-            actualMinutes: 0,
-            position: 0,
-            state: "planned",
-          });
+        await db.records("sessionItems").add({
+          ...identity(now),
+          sessionId: session.id,
+          studyTaskId: task.id,
+          subjectId: task.subjectId,
+          topicId: task.topicId,
+          kind: task.type,
+          title: task.title,
+          plannedMinutes: task.estimatedMinutes,
+          actualMinutes: 0,
+          position: 0,
+          state: "planned",
+        });
       }
       return session;
     },
@@ -174,47 +161,41 @@ export async function changeSession(
     const now = new Date().toISOString(),
       seconds = elapsedSeconds(session, now);
     const final = action === "finish" || action === "abandon";
-    await db
-      .records("sessions")
-      .update(id, {
-        state:
-          action === "finish"
-            ? "completed"
-            : action === "abandon"
-              ? "abandoned"
-              : action === "pause"
-                ? "paused"
-                : "active",
-        elapsedSeconds: seconds,
-        runningSince: action === "resume" ? now : undefined,
-        actualMinutes: seconds / 60,
-        endedAt: final ? now : undefined,
-        notes: notes || session.notes,
-        focusRating,
-        updatedAt: now,
-      });
+    await db.records("sessions").update(id, {
+      state:
+        action === "finish"
+          ? "completed"
+          : action === "abandon"
+            ? "abandoned"
+            : action === "pause"
+              ? "paused"
+              : "active",
+      elapsedSeconds: seconds,
+      runningSince: action === "resume" ? now : undefined,
+      actualMinutes: seconds / 60,
+      endedAt: final ? now : undefined,
+      notes: notes || session.notes,
+      focusRating,
+      updatedAt: now,
+    });
     if (final) {
       for (const item of await db
         .records("sessionItems")
         .where("sessionId")
         .equals(id)
         .toArray()) {
-        await db
-          .records("sessionItems")
-          .update(item.id, {
-            actualMinutes: seconds / 60,
-            state: action === "finish" ? "completed" : "planned",
-            updatedAt: now,
-          });
+        await db.records("sessionItems").update(item.id, {
+          actualMinutes: seconds / 60,
+          state: action === "finish" ? "completed" : "planned",
+          updatedAt: now,
+        });
         if (item.studyTaskId) {
           const task = await db.records("tasks").get(item.studyTaskId);
-          await db
-            .records("tasks")
-            .update(item.studyTaskId, {
-              state: action === "finish" ? "completed" : "planned",
-              completedAt: action === "finish" ? now : undefined,
-              updatedAt: now,
-            });
+          await db.records("tasks").update(item.studyTaskId, {
+            state: action === "finish" ? "completed" : "planned",
+            completedAt: action === "finish" ? now : undefined,
+            updatedAt: now,
+          });
           if (action === "finish" && task?.assignmentId) {
             const assignment = await db
               .records("assignments")
@@ -226,13 +207,11 @@ export async function changeSession(
                   task.estimatedMinutes /
                     Math.max(1, assignment.estimatedMinutes),
               );
-              await db
-                .records("assignments")
-                .update(assignment.id, {
-                  progress,
-                  status: progress === 1 ? "completed" : "open",
-                  updatedAt: now,
-                });
+              await db.records("assignments").update(assignment.id, {
+                progress,
+                status: progress === 1 ? "completed" : "open",
+                updatedAt: now,
+              });
             }
           }
         }
