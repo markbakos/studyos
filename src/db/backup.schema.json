@@ -2276,15 +2276,15 @@
         },
         "sourceMetadata": {
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "references": {
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "relationships": {
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "subjectId": {
           "type": "string",
@@ -2348,7 +2348,7 @@
           "maxLength": 200
         },
         "createdIds": {
-          "maxItems": 10000,
+          "maxItems": 100000,
           "type": "array",
           "items": {
             "type": "string",

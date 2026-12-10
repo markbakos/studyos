@@ -79,5 +79,12 @@ export function parseRecord<K extends TableName>(
   name: K,
   value: unknown,
 ): Records[K] {
-  return schemas[name].parse(value) as Records[K];
+  const result = schemas[name].safeParse(value);
+  if (!result.success)
+    throw new Error(
+      `Invalid ${name} record: ${result.error.issues
+        .map((i) => `${i.path.join(".") || "value"} ${i.message}`)
+        .join("; ")}`,
+    );
+  return result.data as Records[K];
 }

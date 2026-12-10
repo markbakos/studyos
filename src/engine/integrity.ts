@@ -19,10 +19,16 @@ export function validateSnapshot(input: unknown): Snapshot {
   if (Object.keys(source).length !== tableNames.length)
     throw new Error("Backup must include exactly the supported tables.");
   const data = Object.fromEntries(
-    tableNames.map((name) => [
-      name,
-      schemas[name].array().max(200000).parse(source[name]),
-    ]),
+    tableNames.map((name) => {
+      const result = schemas[name].array().max(200000).safeParse(source[name]);
+      if (!result.success) {
+        const [issue] = result.error.issues;
+        throw new Error(
+          `Stored ${name} data is invalid at ${issue.path.join(".")}: ${issue.message}`,
+        );
+      }
+      return [name, result.data];
+    }),
   ) as Snapshot;
   for (const name of tableNames)
     if (new Set(data[name].map((row) => row.id)).size !== data[name].length)

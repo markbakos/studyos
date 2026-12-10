@@ -365,6 +365,20 @@ test("deleting flashcards removes their reviews and leaves a valid snapshot", as
   assert.equal(await db.records("reviews").count(), 0);
   validateSnapshot(await snapshot());
 });
+test("large stored pack metadata does not block later saves", async () => {
+  await importPack(validatePack(packFixture()), "big.study.json");
+  const row = (await db.records("studyPacks").toArray())[0];
+  await db
+    .records("studyPacks")
+    .update(row.id, { references: "x".repeat(150000) });
+  await saveRecord("availabilityRules", {
+    ...identity(),
+    weekday: 1,
+    startTime: "17:00",
+    endTime: "18:00",
+  });
+  assert.equal(await db.records("availabilityRules").count(), 1);
+});
 test("pack rejects unknown versions, properties, references, cycles and unsafe URLs", () => {
   for (const mutate of [
     (p: StudyPack) => {
