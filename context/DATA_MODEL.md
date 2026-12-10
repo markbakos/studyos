@@ -9,15 +9,15 @@ This is the logical model. Current Dexie table/index syntax lives in `src/db/sch
 ## Shared conventions
 
 ```ts
-type Id = string // crypto.randomUUID()
-type Instant = string // UTC ISO 8601 instant
-type LocalDate = string // YYYY-MM-DD
-type LocalTime = string // HH:mm
+type Id = string; // crypto.randomUUID()
+type Instant = string; // UTC ISO 8601 instant
+type LocalDate = string; // YYYY-MM-DD
+type LocalTime = string; // HH:mm
 
 interface Entity {
-  id: Id
-  createdAt: Instant
-  updatedAt: Instant
+  id: Id;
+  createdAt: Instant;
+  updatedAt: Instant;
 }
 ```
 
