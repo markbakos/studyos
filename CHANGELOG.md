@@ -2,6 +2,12 @@
 
 All notable changes are recorded here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 1.0.2
+
+### Changed
+
+- Large Study Pack imports: all size limits now live in one place and are much higher (free text up to 5M characters, card text up to 100k, 200k cards and questions per pack, 100 MB pack files, 500 MB backups). Existing data and backups remain valid; no migration is needed.
+
 ## 1.0.1
 
 ### Fixed

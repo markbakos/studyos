@@ -10,7 +10,7 @@
     "url": "https://github.com/markbakos/studyos/issues"
   },
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
