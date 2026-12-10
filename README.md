@@ -11,6 +11,10 @@ npm run dev
 
 Run `npm run check` before committing. Use `npm run build` for a production bundle and `npm run preview` to serve it locally.
 
-## Current status
+## Status
 
-The web foundation builds successfully. Product features, persistence, planning, and PWA support are specified but not yet implemented; see [`context/ROADMAP.md`](context/ROADMAP.md).
+StudyOS is a finished, in-use app. Real user data lives in browsers' IndexedDB, so every change must be forward-compatible: never remove or rename stored fields or tables without a Dexie `version(n+1)` upgrade that preserves existing records.
+
+## Workflow
+
+Work on a feature branch; merging to `main` deploys the GitHub Pages site. Run `npm run check` before committing.
