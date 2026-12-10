@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { LIMITS } from "../../types/limits";
 const id = z.string().min(1).max(200);
-const text = z.string().max(100000);
+const text = z.string().max(LIMITS.text);
 const title = z.string().min(1).max(300);
-const ids = z.array(id).max(10000);
+const ids = z.array(id).max(LIMITS.ids);
 const content = {
   id,
   topicIds: ids,
@@ -44,7 +45,7 @@ export const packSchema = z
           })
           .strict(),
       )
-      .max(5000),
+      .max(LIMITS.structure),
     notes: z
       .array(
         z
@@ -57,7 +58,7 @@ export const packSchema = z
           })
           .strict(),
       )
-      .max(5000),
+      .max(LIMITS.structure),
     flashcards: z
       .array(
         z
@@ -72,13 +73,13 @@ export const packSchema = z
               "definition",
               "code",
             ]),
-            front: z.string().min(1).max(10000),
-            back: z.string().min(1).max(10000),
+            front: z.string().min(1).max(LIMITS.prompt),
+            back: z.string().min(1).max(LIMITS.prompt),
             explanation: text,
           })
           .strict(),
       )
-      .max(20000),
+      .max(LIMITS.items),
     practiceQuestions: z
       .array(
         z
@@ -94,7 +95,7 @@ export const packSchema = z
               "essay",
               "custom",
             ]),
-            prompt: z.string().min(1).max(10000),
+            prompt: z.string().min(1).max(LIMITS.prompt),
             expectedAnswer: text,
             choices: z.array(z.object({ id, text: title }).strict()).max(20),
             correctChoiceIds: ids,
@@ -105,7 +106,7 @@ export const packSchema = z
           })
           .strict(),
       )
-      .max(20000),
+      .max(LIMITS.items),
     relationships: z
       .array(
         z
@@ -121,7 +122,7 @@ export const packSchema = z
           })
           .strict(),
       )
-      .max(20000),
+      .max(LIMITS.items),
     references: z
       .array(
         z
@@ -135,7 +136,7 @@ export const packSchema = z
           })
           .strict(),
       )
-      .max(5000),
+      .max(LIMITS.structure),
     metadata: z
       .object({
         createdAt: z.iso.datetime(),

@@ -1,3 +1,4 @@
+import { LIMITS } from "../types/limits";
 import {
   schemas,
   tableNames,
@@ -20,7 +21,10 @@ export function validateSnapshot(input: unknown): Snapshot {
     throw new Error("Backup must include exactly the supported tables.");
   const data = Object.fromEntries(
     tableNames.map((name) => {
-      const result = schemas[name].array().max(200000).safeParse(source[name]);
+      const result = schemas[name]
+        .array()
+        .max(LIMITS.rows)
+        .safeParse(source[name]);
       if (!result.success) {
         const [issue] = result.error.issues;
         throw new Error(

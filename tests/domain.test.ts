@@ -379,6 +379,23 @@ test("large stored pack metadata does not block later saves", async () => {
   });
   assert.equal(await db.records("availabilityRules").count(), 1);
 });
+test("very large packs import and survive later saves", async () => {
+  const pack = packFixture();
+  pack.notes[0].markdown = "n".repeat(400000);
+  pack.flashcards[0].front = "f".repeat(50000);
+  pack.flashcards[0].explanation = "e".repeat(300000);
+  await importPack(validatePack(pack), "huge.study.json");
+  assert.equal(
+    (await db.records("notes").toArray())[0].markdown.length,
+    400000,
+  );
+  await saveRecord("availabilityRules", {
+    ...identity(),
+    weekday: 2,
+    startTime: "09:00",
+    endTime: "10:00",
+  });
+});
 test("pack rejects unknown versions, properties, references, cycles and unsafe URLs", () => {
   for (const mutate of [
     (p: StudyPack) => {

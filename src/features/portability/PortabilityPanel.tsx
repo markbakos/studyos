@@ -145,7 +145,7 @@ export default function PortabilityPanel() {
         </Action>
         <div className="divider" />
         <label className="file-picker">
-          Preview a backup to restore (up to 100&nbsp;MB)
+          Preview a backup to restore (up to 500&nbsp;MB)
           <input
             type="file"
             accept=".studyos,.json"
