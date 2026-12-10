@@ -1,5 +1,6 @@
 import Ajv2020 from "ajv/dist/2020";
 import { z } from "zod";
+import { LIMITS } from "../../types/limits";
 import { packSchema, type StudyPack } from "./pack-schema";
 import { safeUrl, validateSnapshot } from "../../engine/integrity";
 import { schemas, tableNames, identity } from "../../types/model";
@@ -24,7 +25,7 @@ export const backupSchema = z
     counts: z.record(z.string(), z.number().int().nonnegative()),
     payload: z
       .object({
-        tables: z.record(z.string(), z.array(z.unknown()).max(200000)),
+        tables: z.record(z.string(), z.array(z.unknown()).max(LIMITS.rows)),
       })
       .strict(),
     digest: z

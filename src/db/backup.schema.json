@@ -52,7 +52,7 @@
             "type": "string"
           },
           "additionalProperties": {
-            "maxItems": 200000,
+            "maxItems": 1000000,
             "type": "array",
             "items": {}
           }
@@ -121,12 +121,12 @@
         "shortName": {
           "default": "",
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "description": {
           "default": "",
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "color": {
           "default": "#5268d9",
@@ -136,7 +136,7 @@
         "term": {
           "default": "",
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "priority": {
           "default": 3,
@@ -200,7 +200,7 @@
         "description": {
           "default": "",
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "importance": {
           "default": 3,
@@ -233,7 +233,7 @@
         },
         "prerequisiteTopicIds": {
           "default": [],
-          "maxItems": 10000,
+          "maxItems": 100000,
           "type": "array",
           "items": {
             "type": "string",
@@ -243,7 +243,7 @@
         },
         "sourceReferences": {
           "default": [],
-          "maxItems": 10000,
+          "maxItems": 100000,
           "type": "array",
           "items": {
             "type": "string",
@@ -319,17 +319,17 @@
         "timeZone": {
           "default": "",
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "location": {
           "default": "",
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "description": {
           "default": "",
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "importance": {
           "default": 3,
@@ -484,11 +484,11 @@
         "description": {
           "default": "",
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "topicIds": {
           "default": [],
-          "maxItems": 10000,
+          "maxItems": 100000,
           "type": "array",
           "items": {
             "type": "string",
@@ -672,7 +672,7 @@
         "reason": {
           "default": "",
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         }
       },
       "required": [
@@ -735,12 +735,12 @@
         "location": {
           "default": "",
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "notes": {
           "default": "",
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         }
       },
       "required": [
@@ -782,7 +782,7 @@
         },
         "topicIds": {
           "default": [],
-          "maxItems": 10000,
+          "maxItems": 100000,
           "type": "array",
           "items": {
             "type": "string",
@@ -797,11 +797,11 @@
         },
         "markdown": {
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "sourceMaterialIds": {
           "default": [],
-          "maxItems": 10000,
+          "maxItems": 100000,
           "type": "array",
           "items": {
             "type": "string",
@@ -811,7 +811,7 @@
         },
         "sourceReferences": {
           "default": [],
-          "maxItems": 10000,
+          "maxItems": 100000,
           "type": "array",
           "items": {
             "type": "string",
@@ -869,7 +869,7 @@
         },
         "topicIds": {
           "default": [],
-          "maxItems": 10000,
+          "maxItems": 100000,
           "type": "array",
           "items": {
             "type": "string",
@@ -908,7 +908,7 @@
         "citation": {
           "default": "",
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "blobId": {
           "type": "string",
@@ -1093,7 +1093,7 @@
         },
         "explanation": {
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "completedAt": {
           "type": "string",
@@ -1156,7 +1156,7 @@
         },
         "inputFingerprint": {
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "status": {
           "type": "string",
@@ -1167,7 +1167,7 @@
         },
         "summary": {
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "shortfall": {
           "type": "number",
@@ -1233,14 +1233,14 @@
         },
         "reason": {
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "summary": {
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "affectedTaskIds": {
-          "maxItems": 10000,
+          "maxItems": 100000,
           "type": "array",
           "items": {
             "type": "string",
@@ -1349,7 +1349,7 @@
         "notes": {
           "default": "",
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         }
       },
       "required": [
@@ -1479,7 +1479,7 @@
         },
         "topicIds": {
           "default": [],
-          "maxItems": 10000,
+          "maxItems": 100000,
           "type": "array",
           "items": {
             "type": "string",
@@ -1509,23 +1509,23 @@
             {
               "type": "string",
               "minLength": 1,
-              "maxLength": 10000
+              "maxLength": 100000
             }
           ]
         },
         "back": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 10000
+          "maxLength": 100000
         },
         "explanation": {
           "default": "",
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "sourceReferences": {
           "default": [],
-          "maxItems": 10000,
+          "maxItems": 100000,
           "type": "array",
           "items": {
             "type": "string",
@@ -1844,7 +1844,7 @@
         },
         "topicIds": {
           "default": [],
-          "maxItems": 10000,
+          "maxItems": 100000,
           "type": "array",
           "items": {
             "type": "string",
@@ -1868,11 +1868,11 @@
         "prompt": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 10000
+          "maxLength": 100000
         },
         "expectedAnswer": {
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "choices": {
           "default": [],
@@ -1901,7 +1901,7 @@
         },
         "correctChoiceIds": {
           "default": [],
-          "maxItems": 10000,
+          "maxItems": 100000,
           "type": "array",
           "items": {
             "type": "string",
@@ -1912,12 +1912,12 @@
         "explanation": {
           "default": "",
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "rubric": {
           "default": "",
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "difficulty": {
           "default": 3,
@@ -1931,12 +1931,12 @@
           "type": "array",
           "items": {
             "type": "string",
-            "maxLength": 100000
+            "maxLength": 5000000
           }
         },
         "sourceReferences": {
           "default": [],
-          "maxItems": 10000,
+          "maxItems": 100000,
           "type": "array",
           "items": {
             "type": "string",
@@ -2015,7 +2015,7 @@
         },
         "answer": {
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "grade": {
           "type": "string",
@@ -2125,7 +2125,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "maxLength": 100000
+            "maxLength": 5000000
           }
         }
       },
@@ -2212,7 +2212,7 @@
           "maximum": 100000
         },
         "weakestTopicIds": {
-          "maxItems": 10000,
+          "maxItems": 100000,
           "type": "array",
           "items": {
             "type": "string",
@@ -2224,7 +2224,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "maxLength": 100000
+            "maxLength": 5000000
           }
         }
       },
@@ -2276,15 +2276,15 @@
         },
         "sourceMetadata": {
           "type": "string",
-          "maxLength": 5000000
+          "maxLength": 20000000
         },
         "references": {
           "type": "string",
-          "maxLength": 5000000
+          "maxLength": 20000000
         },
         "relationships": {
           "type": "string",
-          "maxLength": 5000000
+          "maxLength": 20000000
         },
         "subjectId": {
           "type": "string",
@@ -2360,7 +2360,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "maxLength": 100000
+            "maxLength": 5000000
           }
         },
         "status": {

@@ -5,6 +5,7 @@ import {
   useTransition,
   type ReactNode,
 } from "react";
+import { LIMITS } from "../types/limits";
 import { ErrorMessage } from "./Feedback";
 export type Field = {
   name: string;
@@ -100,7 +101,7 @@ export function RecordForm({
                   name={field.name}
                   defaultValue={String(value)}
                   required={field.required}
-                  maxLength={100000}
+                  maxLength={LIMITS.text}
                   rows={5}
                 />
               ) : field.type === "select" ? (

@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { LIMITS } from "./limits";
 
 const id = z.string().min(1).max(200);
-const text = z.string().max(100000);
+const text = z.string().max(LIMITS.text);
 // Serialized pack JSON can legitimately exceed the 100k free-text limit.
-const json = z.string().max(5000000);
+const json = z.string().max(LIMITS.json);
 const title = z.string().trim().min(1).max(300);
 const instant = z.iso.datetime();
 export const localDate = z.iso.date();
@@ -11,7 +12,7 @@ const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 const score = z.number().min(0).max(1);
 const level = z.number().int().min(1).max(5);
 const minutes = z.number().min(0).max(100000);
-const ids = z.array(id).max(10000);
+const ids = z.array(id).max(LIMITS.ids);
 const entity = { id, createdAt: instant, updatedAt: instant };
 const subjectId = id;
 const topicIds = ids.default([]);
@@ -287,8 +288,8 @@ export const schemas = {
         "definition",
         "code",
       ]),
-      front: title.or(z.string().min(1).max(10000)),
-      back: z.string().min(1).max(10000),
+      front: title.or(z.string().min(1).max(LIMITS.prompt)),
+      back: z.string().min(1).max(LIMITS.prompt),
       explanation: text.default(""),
       ...provenance,
       isGenerated: z.boolean().default(false),
@@ -325,7 +326,7 @@ export const schemas = {
         "essay",
         "custom",
       ]),
-      prompt: z.string().min(1).max(10000),
+      prompt: z.string().min(1).max(LIMITS.prompt),
       expectedAnswer: text,
       choices: z
         .array(z.object({ id, text: title }).strict())
@@ -404,7 +405,7 @@ export const schemas = {
       sourceFingerprint: title,
       formatVersion: z.literal(1),
       subjectId,
-      createdIds: z.array(id).max(100000),
+      createdIds: ids,
       warnings: z.array(text),
       status: z.literal("completed"),
     })
