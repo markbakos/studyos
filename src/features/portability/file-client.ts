@@ -1,3 +1,4 @@
+import { LIMITS } from "../../types/limits";
 import type { StudyPack } from "./pack-schema";
 import type { Backup } from "./validation";
 import type { Snapshot } from "../../types/model";
@@ -16,8 +17,9 @@ export async function readFile(
   kind: "pack" | "backup",
   signal: AbortSignal,
 ) {
-  if (file.size > (kind === "pack" ? 10 : 100) * 1024 * 1024)
-    throw new Error(`File exceeds the ${kind === "pack" ? 10 : 100} MB limit.`);
+  const limitMb = kind === "pack" ? LIMITS.packFileMb : LIMITS.backupFileMb;
+  if (file.size > limitMb * 1024 * 1024)
+    throw new Error(`File exceeds the ${limitMb} MB limit.`);
   const text = await file.text();
   if (signal.aborted) throw new Error("Cancelled");
   return new Promise<StudyPack | { backup: Backup; data: Snapshot }>(

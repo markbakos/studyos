@@ -18,7 +18,7 @@
     },
     "description": {
       "type": "string",
-      "maxLength": 100000
+      "maxLength": 5000000
     },
     "subject": {
       "type": "object",
@@ -35,15 +35,15 @@
         },
         "shortName": {
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "description": {
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "term": {
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "color": {
           "type": "string",
@@ -54,7 +54,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "maxLength": 100000
+            "maxLength": 5000000
           }
         }
       },
@@ -67,7 +67,7 @@
       "additionalProperties": false
     },
     "topics": {
-      "maxItems": 5000,
+      "maxItems": 50000,
       "type": "array",
       "items": {
         "type": "object",
@@ -89,14 +89,14 @@
           },
           "description": {
             "type": "string",
-            "maxLength": 100000
+            "maxLength": 5000000
           },
           "learningObjectives": {
             "maxItems": 100,
             "type": "array",
             "items": {
               "type": "string",
-              "maxLength": 100000
+              "maxLength": 5000000
             }
           },
           "difficulty": {
@@ -115,7 +115,7 @@
             "maximum": 100000
           },
           "prerequisiteTopicIds": {
-            "maxItems": 10000,
+            "maxItems": 100000,
             "type": "array",
             "items": {
               "type": "string",
@@ -124,7 +124,7 @@
             }
           },
           "sourceReferences": {
-            "maxItems": 10000,
+            "maxItems": 100000,
             "type": "array",
             "items": {
               "type": "string",
@@ -154,7 +154,7 @@
       }
     },
     "notes": {
-      "maxItems": 5000,
+      "maxItems": 50000,
       "type": "array",
       "items": {
         "type": "object",
@@ -171,10 +171,10 @@
           },
           "markdown": {
             "type": "string",
-            "maxLength": 100000
+            "maxLength": 5000000
           },
           "topicIds": {
-            "maxItems": 10000,
+            "maxItems": 100000,
             "type": "array",
             "items": {
               "type": "string",
@@ -183,7 +183,7 @@
             }
           },
           "sourceReferences": {
-            "maxItems": 10000,
+            "maxItems": 100000,
             "type": "array",
             "items": {
               "type": "string",
@@ -203,7 +203,7 @@
       }
     },
     "flashcards": {
-      "maxItems": 20000,
+      "maxItems": 200000,
       "type": "array",
       "items": {
         "type": "object",
@@ -214,7 +214,7 @@
             "maxLength": 200
           },
           "topicIds": {
-            "maxItems": 10000,
+            "maxItems": 100000,
             "type": "array",
             "items": {
               "type": "string",
@@ -223,7 +223,7 @@
             }
           },
           "sourceReferences": {
-            "maxItems": 10000,
+            "maxItems": 100000,
             "type": "array",
             "items": {
               "type": "string",
@@ -254,16 +254,16 @@
           "front": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 10000
+            "maxLength": 100000
           },
           "back": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 10000
+            "maxLength": 100000
           },
           "explanation": {
             "type": "string",
-            "maxLength": 100000
+            "maxLength": 5000000
           }
         },
         "required": [
@@ -280,7 +280,7 @@
       }
     },
     "practiceQuestions": {
-      "maxItems": 20000,
+      "maxItems": 200000,
       "type": "array",
       "items": {
         "type": "object",
@@ -291,7 +291,7 @@
             "maxLength": 200
           },
           "topicIds": {
-            "maxItems": 10000,
+            "maxItems": 100000,
             "type": "array",
             "items": {
               "type": "string",
@@ -300,7 +300,7 @@
             }
           },
           "sourceReferences": {
-            "maxItems": 10000,
+            "maxItems": 100000,
             "type": "array",
             "items": {
               "type": "string",
@@ -332,11 +332,11 @@
           "prompt": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 10000
+            "maxLength": 100000
           },
           "expectedAnswer": {
             "type": "string",
-            "maxLength": 100000
+            "maxLength": 5000000
           },
           "choices": {
             "maxItems": 20,
@@ -363,7 +363,7 @@
             }
           },
           "correctChoiceIds": {
-            "maxItems": 10000,
+            "maxItems": 100000,
             "type": "array",
             "items": {
               "type": "string",
@@ -373,18 +373,18 @@
           },
           "explanation": {
             "type": "string",
-            "maxLength": 100000
+            "maxLength": 5000000
           },
           "rubric": {
             "type": "string",
-            "maxLength": 100000
+            "maxLength": 5000000
           },
           "hints": {
             "maxItems": 20,
             "type": "array",
             "items": {
               "type": "string",
-              "maxLength": 100000
+              "maxLength": 5000000
             }
           },
           "difficulty": {
@@ -412,7 +412,7 @@
       }
     },
     "relationships": {
-      "maxItems": 20000,
+      "maxItems": 200000,
       "type": "array",
       "items": {
         "type": "object",
@@ -446,7 +446,7 @@
       }
     },
     "references": {
-      "maxItems": 5000,
+      "maxItems": 50000,
       "type": "array",
       "items": {
         "type": "object",
@@ -472,11 +472,11 @@
           },
           "citation": {
             "type": "string",
-            "maxLength": 100000
+            "maxLength": 5000000
           },
           "locator": {
             "type": "string",
-            "maxLength": 100000
+            "maxLength": 5000000
           }
         },
         "required": [
@@ -506,11 +506,11 @@
         },
         "license": {
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "sourceDescription": {
           "type": "string",
-          "maxLength": 100000
+          "maxLength": 5000000
         },
         "extensions": {
           "type": "object",

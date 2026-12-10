@@ -87,7 +87,7 @@ export default function StudyPackImport({
       </button>
       <div className="divider" />
       <label className="file-picker">
-        Or select a Study Pack (JSON, up to 10&nbsp;MB)
+        Or select a Study Pack (JSON, up to 100&nbsp;MB)
         <input
           type="file"
           accept=".json,.study.json"
