@@ -241,3 +241,15 @@ export async function changeSession(
     }
   });
 }
+
+// Reviews reference their card, so they go with it to keep the data consistent.
+export async function deleteFlashcards(ids: readonly string[]) {
+  await db.transaction(
+    "rw",
+    [db.table("flashcards"), db.table("reviews")],
+    async () => {
+      await db.records("reviews").where("flashcardId").anyOf(ids).delete();
+      await db.records("flashcards").bulkDelete([...ids]);
+    },
+  );
+}

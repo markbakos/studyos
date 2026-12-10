@@ -5,7 +5,7 @@ import { useQuery } from "../../hooks/useQuery";
 import { identity, type Records } from "../../types/model";
 import { newCardState } from "../../engine/learning";
 import { saveRecord } from "../academic/service";
-import { reviewCard } from "./service";
+import { deleteFlashcards, reviewCard } from "./service";
 import { replan } from "../planning/service";
 import { RecordForm } from "../../components/RecordForm";
 import {
@@ -23,6 +23,7 @@ export default function FlashcardsPage() {
   const [editing, setEditing] = useState<Records["flashcards"] | "new" | null>(
     null,
   );
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const { data, error } = useQuery(
     async () => ({
       subjects: await db
@@ -179,11 +180,57 @@ export default function FlashcardsPage() {
         )
       ) : (
         <section className="panel">
+          <div className="button-row">
+            <label className="choice">
+              <input
+                type="checkbox"
+                checked={
+                  data.cards.length > 0 && selected.size === data.cards.length
+                }
+                onChange={(e) =>
+                  setSelected(
+                    new Set(e.target.checked ? data.cards.map((c) => c.id) : []),
+                  )
+                }
+              />
+              Select all {data.cards.length} in this view
+            </label>
+            <Action
+              disabled={selected.size === 0}
+              onAction={async () => {
+                if (
+                  !window.confirm(
+                    `Delete ${selected.size} flashcard(s) and their review history? This cannot be undone.`,
+                  )
+                )
+                  return;
+                await deleteFlashcards([...selected]);
+                setSelected(new Set());
+              }}
+            >
+              Delete selected ({selected.size})
+            </Action>
+          </div>
           <Collection.Root>
             <Collection.Search />
             <Collection.Items items={data.cards} text={(c) => c.front}>
               {(card) => (
                 <div className="section-heading">
+                  <label className="choice">
+                    <input
+                      type="checkbox"
+                      aria-label={`Select ${card.front}`}
+                      checked={selected.has(card.id)}
+                      onChange={(e) =>
+                        setSelected((prev) => {
+                          const next = new Set(prev);
+                          if (e.target.checked) next.add(card.id);
+                          else next.delete(card.id);
+                          return next;
+                        })
+                      }
+                    />
+                  </label>
                   <div>
                     <h3>{card.front}</h3>
                     <p className="muted small">

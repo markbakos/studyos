@@ -155,12 +155,27 @@ export function packRows(
     ),
   };
 }
+// Problems are newline-joined so they survive the worker boundary as one message.
 export function validatePack(input: unknown): StudyPack {
   if (!validatePackShape(input))
     throw new Error(
-      ajv.errorsText(validatePackShape.errors, { separator: "\n" }),
+      [
+        ...new Set(
+          (validatePackShape.errors ?? []).map(
+            (e) => `${e.instancePath || "/"}: ${e.message}`,
+          ),
+        ),
+      ].join("\n"),
     );
-  const pack = packSchema.parse(input);
+  const parsed = packSchema.safeParse(input);
+  if (!parsed.success)
+    throw new Error(
+      parsed.error.issues
+        .map((i) => `/${i.path.join("/")}: ${i.message}`)
+        .join("\n"),
+    );
+  const pack = parsed.data,
+    problems: string[] = [];
   const all = [
     pack.subject,
     ...pack.topics,
@@ -169,36 +184,56 @@ export function validatePack(input: unknown): StudyPack {
     ...pack.practiceQuestions,
     ...pack.references,
   ];
-  if (new Set(all.map((r) => r.id)).size !== all.length)
-    throw new Error("Pack IDs must be unique across all content.");
+  const seen = new Set<string>();
+  for (const { id } of all) {
+    if (seen.has(id))
+      problems.push(`id "${id}": must be unique across all content.`);
+    seen.add(id);
+  }
   const topics = new Set(pack.topics.map((t) => t.id)),
     refs = new Set(pack.references.map((r) => r.id));
-  for (const row of [
-    ...pack.topics,
-    ...pack.notes,
-    ...pack.flashcards,
-    ...pack.practiceQuestions,
-  ]) {
-    for (const ref of row.sourceReferences)
-      if (!refs.has(ref)) throw new Error(`Unknown source reference ${ref}`);
-    if ("topicIds" in row)
-      for (const id of row.topicIds)
-        if (!topics.has(id)) throw new Error(`Unknown topic ${id}`);
-    if (
-      "parentTopicId" in row &&
-      row.parentTopicId &&
-      !topics.has(row.parentTopicId)
-    )
-      throw new Error("Unknown parent topic.");
-  }
-  for (const edge of pack.relationships)
+  for (const [list, rows] of [
+    ["topics", pack.topics],
+    ["notes", pack.notes],
+    ["flashcards", pack.flashcards],
+    ["practiceQuestions", pack.practiceQuestions],
+  ] as const)
+    rows.forEach((row, i) => {
+      const at = `/${list}/${i}`;
+      for (const ref of row.sourceReferences)
+        if (!refs.has(ref))
+          problems.push(`${at}/sourceReferences: unknown reference "${ref}".`);
+      if ("topicIds" in row)
+        for (const id of row.topicIds)
+          if (!topics.has(id))
+            problems.push(`${at}/topicIds: unknown topic "${id}".`);
+      if (
+        "parentTopicId" in row &&
+        row.parentTopicId &&
+        !topics.has(row.parentTopicId)
+      )
+        problems.push(
+          `${at}/parentTopicId: unknown topic "${row.parentTopicId}".`,
+        );
+    });
+  pack.relationships.forEach((edge, i) => {
     if (!topics.has(edge.fromTopicId) || !topics.has(edge.toTopicId))
-      throw new Error("Unknown relationship topic.");
-  for (const ref of pack.references)
+      problems.push(`/relationships/${i}: references an unknown topic.`);
+  });
+  pack.references.forEach((ref, i) => {
     if (ref.url && !safeUrl(ref.url))
-      throw new Error("Source URLs must use HTTP or HTTPS.");
-  const empty = Object.fromEntries(tableNames.map((n) => [n, []]));
-  validateSnapshot({ ...empty, ...packRows(pack) });
+      problems.push(`/references/${i}/url: must use HTTP or HTTPS.`);
+  });
+  if (!problems.length)
+    try {
+      const empty = Object.fromEntries(tableNames.map((n) => [n, []]));
+      validateSnapshot({ ...empty, ...packRows(pack) });
+    } catch (cause) {
+      problems.push(
+        cause instanceof Error ? cause.message : "Pack is inconsistent.",
+      );
+    }
+  if (problems.length) throw new Error(problems.join("\n"));
   return pack;
 }
 export async function validateBackup(input: unknown) {

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { db } from "../../db/schema";
 import { useQuery } from "../../hooks/useQuery";
-import { Action, ErrorMessage } from "../../components/Feedback";
+import { Action } from "../../components/Feedback";
 import { replan } from "../planning/service";
 import { readFile } from "./file-client";
 import { importPack } from "./service";
@@ -165,7 +165,32 @@ export default function StudyPackImport({
           </Action>
         </div>
       ) : null}
-      <ErrorMessage message={error} />
+      {error ? (
+        <div role="alert" className="error">
+          <p>
+            The Study Pack has {error.split("\n").length} problem(s) to fix:
+          </p>
+          <ul>
+            {error.split("\n").map((line, i) => (
+              <li key={i}>{line}</li>
+            ))}
+          </ul>
+          <button
+            onClick={() =>
+              void navigator.clipboard
+                .writeText(
+                  `The Study Pack JSON you wrote failed StudyOS validation. Fix every problem below and send back the complete corrected JSON object only, with no commentary or code fences. Paths like /flashcards/2/topicIds point to the failing field (counting from 0).\n\nProblems:\n${error
+                    .split("\n")
+                    .map((line) => `- ${line}`)
+                    .join("\n")}`,
+                )
+                .then(() => setMessage("Fix request copied."))
+            }
+          >
+            Copy fix request for your AI
+          </button>
+        </div>
+      ) : null}
       <p role="status">{message}</p>
       {message.includes("Imported") ? (
         <Link to="/subjects">Open your subjects →</Link>
