@@ -1,4 +1,4 @@
-import { db, snapshot } from "../../db/schema";
+import { db, parseRecord, snapshot } from "../../db/schema";
 import { identity, tableNames, type Snapshot } from "../../types/model";
 import { validateSnapshot } from "../../engine/integrity";
 import {
@@ -57,18 +57,16 @@ export async function restoreBackup(input: unknown) {
       await db.table(name).bulkAdd(data[name]);
     }
     for (const session of data.sessions.filter((s) => s.state === "active"))
-      await db
-        .records("sessions")
-        .update(session.id, {
-          state: "paused",
-          elapsedSeconds: elapsedSeconds(
-            session,
-            input && typeof input === "object" && "exportedAt" in input
-              ? String(input.exportedAt)
-              : now,
-          ),
-          runningSince: undefined,
-        });
+      await db.records("sessions").update(session.id, {
+        state: "paused",
+        elapsedSeconds: elapsedSeconds(
+          session,
+          input && typeof input === "object" && "exportedAt" in input
+            ? String(input.exportedAt)
+            : now,
+        ),
+        runningSince: undefined,
+      });
     await db
       .records("appMeta")
       .put({ ...identity(now), id: "meta", dataVersion: 1, lastRestore: now });
@@ -165,9 +163,9 @@ export async function importPack(
       createdIds.push(...rows[kind].map((r) => r.id));
     }
     validateSnapshot(await snapshot());
-    await db
-      .records("studyPacks")
-      .add({
+    // Parse so an invalid record aborts the import instead of poisoning later saves.
+    await db.records("studyPacks").add(
+      parseRecord("studyPacks", {
         ...identity(),
         title: pack.title,
         formatVersion: 1,
@@ -175,10 +173,10 @@ export async function importPack(
         sourceMetadata: JSON.stringify(pack.metadata),
         references: JSON.stringify(pack.references),
         relationships: JSON.stringify(pack.relationships),
-      });
-    await db
-      .records("imports")
-      .add({
+      }),
+    );
+    await db.records("imports").add(
+      parseRecord("imports", {
         ...identity(),
         kind: "study-pack",
         fileName,
@@ -188,7 +186,8 @@ export async function importPack(
         createdIds,
         warnings: [],
         status: "completed",
-      });
+      }),
+    );
     return { subjectId, count: createdIds.length };
   });
 }
@@ -274,40 +273,34 @@ export async function exportPack(subjectId: string, rootTopicId?: string) {
       sourceReferences: t.sourceReferences.filter((id) => sourceIds.has(id)),
       position: t.position,
     })),
-    notes: data.notes
-      .filter(hasTopics)
-      .map((n) => ({
-        id: map.get(n.id)!,
-        title: n.title,
-        markdown: n.markdown,
-        topicIds: n.topicIds
-          .filter((id) => topicSet.has(id))
-          .map((id) => map.get(id)!),
-        sourceReferences: n.sourceReferences.filter((id) => sourceIds.has(id)),
-      })),
-    flashcards: data.flashcards
-      .filter(hasTopics)
-      .map((c) => ({
-        ...content(c),
-        type: c.type,
-        front: c.front,
-        back: c.back,
-        explanation: c.explanation,
-      })),
-    practiceQuestions: data.questions
-      .filter(hasTopics)
-      .map((q) => ({
-        ...content(q),
-        type: q.type,
-        prompt: q.prompt,
-        expectedAnswer: q.expectedAnswer,
-        choices: q.choices,
-        correctChoiceIds: q.correctChoiceIds,
-        explanation: q.explanation,
-        rubric: q.rubric,
-        hints: q.hints,
-        difficulty: q.difficulty,
-      })),
+    notes: data.notes.filter(hasTopics).map((n) => ({
+      id: map.get(n.id)!,
+      title: n.title,
+      markdown: n.markdown,
+      topicIds: n.topicIds
+        .filter((id) => topicSet.has(id))
+        .map((id) => map.get(id)!),
+      sourceReferences: n.sourceReferences.filter((id) => sourceIds.has(id)),
+    })),
+    flashcards: data.flashcards.filter(hasTopics).map((c) => ({
+      ...content(c),
+      type: c.type,
+      front: c.front,
+      back: c.back,
+      explanation: c.explanation,
+    })),
+    practiceQuestions: data.questions.filter(hasTopics).map((q) => ({
+      ...content(q),
+      type: q.type,
+      prompt: q.prompt,
+      expectedAnswer: q.expectedAnswer,
+      choices: q.choices,
+      correctChoiceIds: q.correctChoiceIds,
+      explanation: q.explanation,
+      rubric: q.rubric,
+      hints: q.hints,
+      difficulty: q.difficulty,
+    })),
     relationships: topics.flatMap((t) =>
       t.prerequisiteTopicIds
         .filter((id) => topicSet.has(id))
